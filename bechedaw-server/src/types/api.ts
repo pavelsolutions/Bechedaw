@@ -5,6 +5,7 @@ export type ApiErrorCode =
   | "NOT_FOUND"
   | "RATE_LIMITED"
   | "INTERNAL_ERROR"
+  | "SERVICE_UNAVAILABLE"
   | "AI_UNAVAILABLE";
 
 export interface ApiErrorDetails {
