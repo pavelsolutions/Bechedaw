@@ -1,3 +1,4 @@
+
 import type { RequestHandler } from "express";
 import type { ZodType } from "zod";
 import { AppError } from "../utils/app-error.js";
@@ -8,7 +9,7 @@ export const validate = <T>(
   schema: ZodType<T>,
   source: RequestSource = "body",
 ): RequestHandler => {
-  return (req, _res, next) => {
+  return (req, res, next) => {
     const result = schema.safeParse(req[source]);
 
     if (!result.success) {
@@ -30,10 +31,8 @@ export const validate = <T>(
 
     if (source === "body") {
       req.body = result.data;
-    } else if (source === "params") {
-      req.params = result.data as typeof req.params;
     } else {
-      req.query = result.data as typeof req.query;
+      res.locals.validatedData = result.data;
     }
 
     next();

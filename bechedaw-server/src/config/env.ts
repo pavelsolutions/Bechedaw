@@ -20,6 +20,24 @@ const envSchema = z.object({
     })
     .trim()
     .min(1, "MONGODB_URI is required."),
+  CLIENT_URL: z
+    .string({
+      error: "CLIENT_URL is required.",
+    })
+    .trim()
+    .min(1, "CLIENT_URL is required.")
+    .refine((value) => {
+      try {
+        const url = new URL(value);
+        return (
+          (url.protocol === "http:" || url.protocol === "https:") &&
+          url.hostname.length > 0
+        );
+      } catch {
+        return false;
+      }
+    }, "CLIENT_URL must be a valid http(s) URL.")
+    .transform((value) => new URL(value).origin),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

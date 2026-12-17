@@ -1,3 +1,4 @@
+
 import type { ErrorRequestHandler } from "express";
 import type { ApiErrorResponse } from "../types/api.js";
 import { AppError } from "../utils/app-error.js";
@@ -12,15 +13,24 @@ const isMalformedJsonError = (error: unknown): boolean => {
     type?: string;
   };
 
-  return parserError.status === 400 && parserError.type === "entity.parse.failed";
+  return (
+    parserError.status === 400 &&
+    parserError.type === "entity.parse.failed"
+  );
 };
 
 export const errorHandler: ErrorRequestHandler = (
   error,
   req,
   res,
-  _next,
+  next,
 ) => {
+  // Delegate if the response has already started.
+  if (res.headersSent) {
+    next(error);
+    return;
+  }
+
   const requestId =
     typeof res.locals.requestId === "string"
       ? res.locals.requestId
@@ -32,7 +42,6 @@ export const errorHandler: ErrorRequestHandler = (
       error: {
         code: error.code,
         message: error.message,
-        ...(error.details === undefined ? {} : { details: error.details }),
       },
       ...(requestId ? { requestId } : {}),
     };
@@ -55,8 +64,9 @@ export const errorHandler: ErrorRequestHandler = (
     return;
   }
 
+  // Log unexpected errors on the server without query parameters.
   console.error(
-    `[${requestId ?? "no-request-id"}] Unhandled error on ${req.method} ${req.originalUrl}`,
+    `[${requestId ?? "no-request-id"}] Unhandled error on ${req.method} ${req.path}`,
     error,
   );
 
