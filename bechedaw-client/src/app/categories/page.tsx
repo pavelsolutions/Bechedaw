@@ -8,6 +8,7 @@ import type { Category, Listing } from "@/lib/types";
 export default function CategoriesPage() {
   const [categories, setCategories] = useState<Category[] | null>(null);
   const [counts, setCounts] = useState<Map<string, number>>(new Map());
+  const [images, setImages] = useState<Map<string, string>>(new Map());
 
   useEffect(() => {
     let cancelled = false;
@@ -24,6 +25,7 @@ export default function CategoriesPage() {
       setCategories(
         Array.isArray(categoryResult?.data) ? categoryResult.data : [],
       );
+      const nextImages = new Map<string, string>();
       const listingItems: Listing[] = Array.isArray(listingResult?.data)
         ? listingResult.data
         : [];
@@ -32,8 +34,13 @@ export default function CategoriesPage() {
         if (!listing.categoryId) continue;
         const key = String(listing.categoryId);
         nextCounts.set(key, (nextCounts.get(key) ?? 0) + 1);
+        const image = listing.images?.find((value) => Boolean(value));
+        if (image && !nextImages.has(key)) {
+          nextImages.set(key, image);
+        }
       }
       setCounts(nextCounts);
+      setImages(nextImages);
     });
 
     return () => {
@@ -66,18 +73,22 @@ export default function CategoriesPage() {
               className="group flex flex-col items-center gap-3 rounded-xl border border-border bg-white px-3 py-5 text-center transition hover:-translate-y-1 hover:shadow-lg"
             >
               <div className="flex size-16 items-center justify-center overflow-hidden rounded-full bg-muted">
-                {category.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={category.image}
-                    alt=""
-                    className="size-full object-cover"
-                  />
-                ) : (
-                  <span className="text-lg font-extrabold text-primary">
-                    {category.name.charAt(0)}
-                  </span>
-                )}
+                {(() => {
+                  const categoryImage =
+                    category.image || images.get(String(category._id));
+                  return categoryImage ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={categoryImage}
+                      alt={category.name}
+                      className="size-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-lg font-extrabold text-primary">
+                      {category.name.charAt(0)}
+                    </span>
+                  );
+                })()}
               </div>
               <div>
                 <h3 className="text-xs font-extrabold">{category.name}</h3>
