@@ -1,6 +1,41 @@
 # Bechedaw.com Server
 
-Express and MongoDB API for the Bechedaw pre-owned marketplace.
+Express and MongoDB API for the Bechedaw pre-owned community marketplace. Written in TypeScript with Zod validation, JWT authentication via JWKS, Stripe payments, and Gemini AI.
+
+## Features
+
+### Authentication & users
+- JWT verification against a JWKS endpoint (`jose`) with role-based access control for users, sellers, and admins.
+- Profile retrieval and updates via `/users/me`.
+- Wishlist endpoints for signed-in users.
+
+### Marketplace
+- Category management: public category listing/detail plus admin create, update, and delete with `image` and `description` fields.
+- Listings: public browsing with search, category, condition, price range, location, sorting (price, newest, popularity), and pagination.
+- Listing detail responses include seller name, average rating, and review count.
+- Seller listing CRUD; new/updated listings enter admin moderation (`pending`).
+- Admin moderation: approve or reject pending listings.
+
+### Orders, payments & reviews
+- Orders persist `recipientName`, `recipientPhone`, and `shippingAddress`.
+- Order status flow includes `pending → confirmed` (after payment), `confirmed → shipped` (seller), `shipped → delivered` (buyer), and cancellation where allowed.
+- Stripe Checkout session creation and payment return/confirmation handling.
+- Payment attempt tracking uses a partial unique index (`paymentAttempts.attemptId` when it is a string) to avoid duplicate-key failures on checkout transactions.
+- Buyer reviews: create a review for a delivered order (one review per order, rating 1–5 with comment), list personal reviews, and public listing reviews (`GET /reviews/listing/:id`) excluding removed reviews.
+- Admin review moderation (list and remove).
+
+### Seller applications & admin
+- Seller application submission, admin approval/rejection with review notes.
+- Admin overview, users management (including ban/unban), orders, payments, reviews, and reports endpoints.
+
+### AI assistant
+- Gemini-powered chat endpoint used by the Bechedaw Assistant widget.
+
+### Platform & security
+- Helmet security headers, CORS configuration, request IDs, and centralized error handling.
+- Zod request validation middleware.
+- Global API rate limit of **1000 requests per 15 minutes** per client (configurable response includes `RateLimit-Policy`).
+- MongoDB models for users, listings, categories, orders, payments, reviews, and seller applications.
 
 ## Local setup
 
@@ -11,6 +46,8 @@ npm run dev
 ```
 
 The API runs at `http://localhost:5000`.
+
+On Windows PowerShell, use `npm.cmd` / `npx.cmd` if script execution is restricted.
 
 ## Environment
 
