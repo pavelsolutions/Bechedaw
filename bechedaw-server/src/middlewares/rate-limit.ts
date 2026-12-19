@@ -2,7 +2,9 @@ import { rateLimit } from "express-rate-limit";
 import type { ApiErrorResponse } from "../types/api.js";
 
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
-const RATE_LIMIT_MAX_REQUESTS = 100;
+// Dashboards load several endpoints per tab, so keep the global limit generous
+// enough for normal browsing and admin moderation during a 15-minute window.
+const RATE_LIMIT_MAX_REQUESTS = 1000;
 
 export const apiRateLimiter = rateLimit({
   windowMs: RATE_LIMIT_WINDOW_MS,

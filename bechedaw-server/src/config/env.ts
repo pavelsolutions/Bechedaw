@@ -38,6 +38,27 @@ const envSchema = z.object({
       }
     }, "CLIENT_URL must be a valid http(s) URL.")
     .transform((value) => new URL(value).origin),
+  JWKS_URL: z
+    .string({
+      error: "JWKS_URL must be a valid http(s) URL.",
+    })
+    .trim()
+    .url("JWKS_URL must be a valid http(s) URL.")
+    .default("http://localhost:3000/api/auth/jwks"),
+  JWT_ISSUER: z
+    .string()
+    .trim()
+    .min(1)
+    .optional(),
+  JWT_AUDIENCE: z
+    .string()
+    .trim()
+    .min(1)
+    .optional(),
+  GEMINI_API_KEY: z.string().trim().min(1).optional(),
+  GEMINI_MODEL: z.string().trim().min(1).default("gemini-3.5-flash-lite"),
+  STRIPE_SECRET_KEY: z.string().trim().min(1).optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().trim().min(1).optional(),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
