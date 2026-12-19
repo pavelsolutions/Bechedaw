@@ -44,7 +44,7 @@ const envSchema = z.object({
     })
     .trim()
     .url("JWKS_URL must be a valid http(s) URL.")
-    .default("http://localhost:3000/api/auth/jwks"),
+    .default(`${process.env.CLIENT_URL}/api/auth/jwks`),
   JWT_ISSUER: z
     .string()
     .trim()
