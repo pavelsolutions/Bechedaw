@@ -20,7 +20,7 @@ const initialMessages: ChatMessage[] = [
   },
 ];
 
-const suggestions = ["Furniture under 10,000", "How do I sell?"];
+const suggestions = ["Fashion under 10,000", "How do I sell?"];
 
 export function Assistant() {
   const [open, setOpen] = useState(false);
