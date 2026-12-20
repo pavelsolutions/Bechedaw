@@ -35,3 +35,5 @@ categoryRouter.delete(
   requireRoles("admin"),
   asyncHandler(deleteCategory),
 );
+
+// category update 
