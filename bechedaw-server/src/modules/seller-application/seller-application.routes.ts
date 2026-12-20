@@ -42,3 +42,5 @@ sellerApplicationAdminRouter.patch(
   validate(decideSellerApplicationSchema),
   asyncHandler(decideSellerApplication),
 );
+
+// seller application 
