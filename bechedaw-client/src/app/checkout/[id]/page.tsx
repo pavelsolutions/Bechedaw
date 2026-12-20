@@ -66,6 +66,8 @@ export default function CheckoutPage() {
     };
   }, [sessionUserId, sessionUserName]);
 
+//Checkout Page 
+
   const placeOrder = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
