@@ -4,7 +4,6 @@ import { API_BASE_URL } from "@/lib/api";
 import type { Category, Listing, Review } from "@/lib/types";
 
 
-// Listing Page Details
 export default async function ListingDetailsPage({
   params,
 }: {
