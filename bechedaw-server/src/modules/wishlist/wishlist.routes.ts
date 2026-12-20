@@ -12,3 +12,4 @@ export const wishlistRouter = Router();
 wishlistRouter.get("/", authenticate, asyncHandler(getWishlist));
 wishlistRouter.put("/:id", authenticate, asyncHandler(addWishlistItem));
 wishlistRouter.delete("/:id", authenticate, asyncHandler(removeWishlistItem));
+// wishlist added
