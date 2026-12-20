@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ComponentType, ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
+import { DashboardSkeleton } from "@/components/marketplace/loading";
 
 export function StatusPill({ value }: { value?: string }) {
   return (
@@ -67,7 +68,7 @@ export function StatCard({
 }
 
 export function DashboardLoading({ text = "Loading your dashboard..." }: { text?: string }) {
-  return <main className="container-main py-20">{text}</main>;
+  return <DashboardSkeleton text={text} />;
 }
 
 export function SignInPrompt() {

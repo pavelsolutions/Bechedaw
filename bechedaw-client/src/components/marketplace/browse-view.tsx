@@ -6,6 +6,10 @@ import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { API_BASE_URL } from "@/lib/api";
 import { ListingCard } from "@/components/marketplace/listing-card";
+import {
+  ListingGridSkeleton,
+  LoadingDots,
+} from "@/components/marketplace/loading";
 import type { Category, Listing } from "@/lib/types";
 import { toast } from "@/components/ui/toast";
 
@@ -433,10 +437,17 @@ export function BrowseView({
 
         <div className="min-w-0 flex-1">
           <div className="mb-5 flex items-center justify-between gap-3">
-            <p className="text-sm text-muted-foreground">
-              {loading || !loaded
-                ? "Finding listings..."
-                : `${total} listings found`}
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              {loading || !loaded ? (
+                <>
+                  <span className="font-bold text-primary">
+                    Finding listings
+                  </span>
+                  <LoadingDots />
+                </>
+              ) : (
+                `${total} listings found`
+              )}
             </p>
             <select
               aria-label="Sort listings"
@@ -452,14 +463,7 @@ export function BrowseView({
           </div>
 
           {loading || !loaded || categories === null ? (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {[1, 2, 3, 4, 5, 6].map((item) => (
-                <div
-                  key={item}
-                  className="h-80 animate-pulse rounded-xl bg-muted"
-                />
-              ))}
-            </div>
+            <ListingGridSkeleton count={PAGE_SIZE} />
           ) : listings.length ? (
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {listings.map((listing) => (

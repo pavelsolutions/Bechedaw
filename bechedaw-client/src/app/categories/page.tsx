@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { API_BASE_URL } from "@/lib/api";
+import { CategoryGridSkeleton } from "@/components/marketplace/loading";
 import type { Category, Listing } from "@/lib/types";
 
 export default function CategoriesPage() {
@@ -59,10 +60,8 @@ export default function CategoriesPage() {
       </p>
 
       {categories === null ? (
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-          {[1, 2, 3, 4, 5, 6, 7, 8].map((item) => (
-            <div key={item} className="h-36 animate-pulse rounded-xl bg-muted" />
-          ))}
+        <div className="mt-8">
+          <CategoryGridSkeleton count={8} />
         </div>
       ) : categories.length ? (
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">

@@ -103,7 +103,7 @@ export function SellerApplicationPanel({
   }
 
   if (!loaded) {
-    return <div className="h-24 animate-pulse rounded-lg bg-muted" />;
+    return <div className="skeleton h-24 rounded-lg" />;
   }
 
   const showForm = !application || application.status === "rejected" || reapply;

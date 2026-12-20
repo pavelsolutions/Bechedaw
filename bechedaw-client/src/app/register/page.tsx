@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { signUp } from "@/lib/auth-client";
 import { AuthAside } from "@/components/marketplace/auth-aside";
 import { toast } from "@/components/ui/toast";
@@ -201,8 +201,16 @@ export default function RegisterPage() {
             disabled={loading}
             className="btn-primary mt-2 self-start"
           >
-            {loading ? "Please wait..." : "Create account"}{" "}
-            <ArrowRight size={16} />
+            {loading ? (
+              <>
+                <Loader2 size={16} className="loading-orbit" /> Please
+                wait...
+              </>
+            ) : (
+              <>
+                Create account <ArrowRight size={16} />
+              </>
+            )}
           </button>
         </form>
 

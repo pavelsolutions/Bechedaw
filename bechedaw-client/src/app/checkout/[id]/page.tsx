@@ -9,6 +9,10 @@ import { apiJson, apiRequest } from "@/lib/api-client";
 import { API_BASE_URL } from "@/lib/api";
 import { formatCondition, formatTaka } from "@/lib/format";
 import type { Listing } from "@/lib/types";
+import {
+  CheckoutSkeleton,
+  PageLoading,
+} from "@/components/marketplace/loading";
 import { toast } from "@/components/ui/toast";
 
 export default function CheckoutPage() {
@@ -160,11 +164,7 @@ export default function CheckoutPage() {
   };
 
   if (isPending) {
-    return (
-      <main className="container-main py-20">
-        <div className="h-72 animate-pulse rounded-xl bg-muted" />
-      </main>
-    );
+    return <PageLoading label="Preparing checkout..." />;
   }
 
   if (!session) {
@@ -182,11 +182,7 @@ export default function CheckoutPage() {
   }
 
   if (listing === undefined) {
-    return (
-      <main className="container-main py-20">
-        <div className="h-72 animate-pulse rounded-xl bg-muted" />
-      </main>
-    );
+    return <CheckoutSkeleton />;
   }
 
   if (listing === null) {

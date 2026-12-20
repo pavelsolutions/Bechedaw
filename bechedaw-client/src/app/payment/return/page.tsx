@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AlertCircle, CheckCircle2, CircleX, LoaderCircle } from "lucide-react";
 import { apiJson } from "@/lib/api-client";
+import { BrandLoader } from "@/components/marketplace/loading";
 import { toast } from "@/components/ui/toast";
 
 type VerificationResult = {
@@ -176,8 +177,11 @@ export default function PaymentReturnPage() {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-[65vh] items-center justify-center px-4 py-16">
-          <p className="text-sm text-muted-foreground">Loading payment status...</p>
+        <main className="container-main grid min-h-[65vh] place-items-center px-4 py-16">
+          <BrandLoader
+            label="Checking your payment..."
+            hint="Just a moment while we confirm the latest status of your order."
+          />
         </main>
       }
     >

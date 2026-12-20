@@ -102,7 +102,7 @@ export function ProfileForm({ onSaved }: { onSaved?: () => void }) {
     return (
       <div className="flex flex-col gap-3">
         {[1, 2, 3, 4].map((item) => (
-          <div key={item} className="h-12 animate-pulse rounded-lg bg-muted" />
+          <div key={item} className="skeleton h-12 rounded-lg" />
         ))}
       </div>
     );

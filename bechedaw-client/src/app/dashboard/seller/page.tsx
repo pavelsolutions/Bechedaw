@@ -387,7 +387,7 @@ function SellerDashboardContent() {
               </Link>
             </SectionCard>
           ) : !categoriesReady ? (
-            <div className="h-72 animate-pulse rounded-xl bg-muted" />
+            <div className="skeleton h-72 rounded-xl" />
           ) : (
             <ListingForm categories={categories} onSaved={refreshListings} />
           )
@@ -407,7 +407,7 @@ function SellerDashboardContent() {
               </Link>
             </SectionCard>
           ) : !categoriesReady ? (
-            <div className="h-72 animate-pulse rounded-xl bg-muted" />
+            <div className="skeleton h-72 rounded-xl" />
           ) : !editId ? (
             <SectionCard title="Edit listing">
               <EmptyState text="No listing selected." />

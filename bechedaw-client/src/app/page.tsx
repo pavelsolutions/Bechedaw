@@ -24,6 +24,7 @@ import {
   StaggerItem,
 } from "@/components/marketplace/home-motion";
 import { ListingCard } from "@/components/marketplace/listing-card";
+import { ListingGridSkeleton, Skeleton } from "@/components/marketplace/loading";
 import type { Category, Listing } from "@/lib/types";
 
 const steps = [
@@ -212,14 +213,10 @@ export default function Home() {
         </Reveal>
 
         {featured === null ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {[1, 2, 3, 4].map((item) => (
-              <div
-                key={item}
-                className="h-80 animate-pulse rounded-xl bg-muted"
-              />
-            ))}
-          </div>
+          <ListingGridSkeleton
+            count={4}
+            className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+          />
         ) : featured.length ? (
           <StaggerGrid className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {featured.map((listing, index) => (
@@ -285,14 +282,10 @@ export default function Home() {
 
             <div className="p-5 md:p-7">
               {freshFinds === null ? (
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  {[1, 2, 3, 4].map((item) => (
-                    <div
-                      key={item}
-                      className="h-80 animate-pulse rounded-xl bg-muted"
-                    />
-                  ))}
-                </div>
+                <ListingGridSkeleton
+                  count={4}
+                  className="grid-cols-1 sm:grid-cols-2"
+                />
               ) : freshFinds.length ? (
                 <StaggerGrid className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   {freshFinds.map((listing) => (
@@ -346,9 +339,9 @@ export default function Home() {
           {categories === null ? (
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((item) => (
-                <div
+                <Skeleton
                   key={item}
-                  className="aspect-[4/5] animate-pulse rounded-[24px] bg-white"
+                  className="aspect-[4/5] rounded-[24px]"
                 />
               ))}
             </div>

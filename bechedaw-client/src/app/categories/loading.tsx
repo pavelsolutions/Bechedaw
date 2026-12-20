@@ -1,0 +1,5 @@
+import { CategoriesSkeleton } from "@/components/marketplace/loading";
+
+export default function Loading() {
+  return <CategoriesSkeleton />;
+}

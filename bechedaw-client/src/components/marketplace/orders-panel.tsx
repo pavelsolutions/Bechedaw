@@ -243,7 +243,7 @@ export function OrdersPanel({
       {loading ? (
         <div className="flex flex-col gap-3">
           {[1, 2, 3].map((item) => (
-            <div key={item} className="h-14 animate-pulse rounded-lg bg-muted" />
+            <div key={item} className="skeleton h-14 rounded-lg" />
           ))}
         </div>
       ) : orders.length ? (
