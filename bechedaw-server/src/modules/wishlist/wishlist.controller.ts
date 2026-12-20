@@ -54,3 +54,4 @@ export const removeWishlistItem = async (
   );
   res.status(200).json({ success: true, data: { removed: true } });
 };
+// wishlist function
