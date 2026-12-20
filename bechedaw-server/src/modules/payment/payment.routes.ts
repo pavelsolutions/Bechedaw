@@ -37,5 +37,3 @@ stripeWebhookRouter.post(
   raw({ type: "application/json" }),
   stripeWebhook,
 );
-
-// Payment Integration
