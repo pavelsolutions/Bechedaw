@@ -10,6 +10,13 @@ const client = new MongoClient(
 //  auth
 const db = client.db("bechedaw-db");
 
+// Mongoose connects eagerly, but Better Auth's Mongo adapter performs its
+// first operations during the request. Explicitly open (or reuse) the driver
+// connection before handing the request to Better Auth on serverless hosts.
+export const ensureAuthDatabase = async (): Promise<void> => {
+  await client.connect();
+};
+
 export const auth = betterAuth({
   baseURL:
     process.env.BETTER_AUTH_URL ??

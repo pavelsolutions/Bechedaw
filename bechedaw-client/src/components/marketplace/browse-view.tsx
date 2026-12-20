@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { API_BASE_URL } from "@/lib/api";
 import { ListingCard } from "@/components/marketplace/listing-card";
 import type { Category, Listing } from "@/lib/types";
@@ -39,6 +39,23 @@ const conditions = [
 ];
 
 const locations = ["Dhaka", "Chattogram", "Sylhet", "Rajshahi", "Khulna"];
+
+const PAGE_SIZE = 6;
+
+type PageItem = number | "ellipsis-left" | "ellipsis-right";
+
+function getPageItems(current: number, total: number): PageItem[] {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, index) => index + 1);
+  }
+  if (current <= 4) {
+    return [1, 2, 3, 4, 5, "ellipsis-right", total];
+  }
+  if (current >= total - 3) {
+    return [1, "ellipsis-left", total - 4, total - 3, total - 2, total - 1, total];
+  }
+  return [1, "ellipsis-left", current - 1, current, current + 1, "ellipsis-right", total];
+}
 
 const sortMap: Record<string, string> = {
   low: "priceAsc",
@@ -145,7 +162,7 @@ export function BrowseView({
 
       const apiParams = new URLSearchParams({
         page: filters.page || "1",
-        limit: "12",
+        limit: String(PAGE_SIZE),
         sort: sortMap[filters.sort] ?? "newest",
       });
 
@@ -210,11 +227,21 @@ export function BrowseView({
           setTotalPages(1);
         } else {
           const items = Array.isArray(result?.data) ? result.data : [];
+          const nextTotal = result?.pagination?.total ?? items.length;
+          const nextTotalPages = Math.max(1, result?.pagination?.totalPages || 1);
           setListings(items);
-          setTotal(result?.pagination?.total ?? items.length);
-          setTotalPages(Math.max(1, result?.pagination?.totalPages || 1));
+          setTotal(nextTotal);
+          setTotalPages(nextTotalPages);
           setError("");
           toast.close("browse-load-error");
+
+          const requestedPage = Number(filters.page || "1");
+          if (Number.isFinite(requestedPage) && requestedPage > nextTotalPages) {
+            setFilters((current) => ({
+              ...current,
+              page: String(nextTotalPages),
+            }));
+          }
         }
       } catch {
         if (cancelled) return;
@@ -271,9 +298,19 @@ export function BrowseView({
   };
 
   const changePage = (page: number) => {
+    if (page < 1 || page > totalPages) return;
     update("page", String(page));
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  const requestedPage = Number(filters.page || "1");
+  const currentPage = Math.min(
+    Math.max(1, Number.isFinite(requestedPage) ? requestedPage : 1),
+    totalPages,
+  );
+  const pageItems = getPageItems(currentPage, totalPages);
+  const firstItem = (currentPage - 1) * PAGE_SIZE + 1;
+  const lastItem = Math.min(currentPage * PAGE_SIZE, total);
 
   const title = fixedCategory ? fixedCategory.name : "Browse listings";
 
@@ -449,25 +486,62 @@ export function BrowseView({
             </div>
           )}
 
-          {loaded && !loading && totalPages > 1 ? (
-            <div className="mt-8 flex flex-wrap justify-center gap-2">
-              {Array.from({ length: totalPages }, (_, index) => index + 1).map(
-                (pageNumber) => (
-                  <button
-                    key={pageNumber}
-                    type="button"
-                    onClick={() => changePage(pageNumber)}
-                    className={`size-10 rounded-lg border border-border font-bold ${
-                      Number(filters.page || "1") === pageNumber
-                        ? "bg-primary text-white"
-                        : "bg-white"
-                    }`}
-                  >
-                    {pageNumber}
-                  </button>
-                ),
-              )}
-            </div>
+          {loaded && !loading && total > 0 ? (
+            <nav
+              aria-label="Listings pagination"
+              className="mt-8 flex flex-col items-center gap-3"
+            >
+              <p className="text-xs text-muted-foreground">
+                Showing {firstItem}–{lastItem} of {total} listings
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => changePage(currentPage - 1)}
+                  disabled={currentPage <= 1}
+                  aria-label="Previous page"
+                  className="flex h-10 items-center gap-1 rounded-lg border border-border bg-white px-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ChevronLeft size={16} /> Prev
+                </button>
+
+                {pageItems.map((item) =>
+                  typeof item === "number" ? (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => changePage(item)}
+                      aria-current={currentPage === item ? "page" : undefined}
+                      className={`size-10 rounded-lg border border-border font-bold ${
+                        currentPage === item
+                          ? "bg-primary text-white"
+                          : "bg-white"
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  ) : (
+                    <span
+                      key={item}
+                      aria-hidden="true"
+                      className="px-1 text-sm font-bold text-muted-foreground"
+                    >
+                      …
+                    </span>
+                  ),
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => changePage(currentPage + 1)}
+                  disabled={currentPage >= totalPages}
+                  aria-label="Next page"
+                  className="flex h-10 items-center gap-1 rounded-lg border border-border bg-white px-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Next <ChevronRight size={16} />
+                </button>
+              </div>
+            </nav>
           ) : null}
         </div>
       </div>

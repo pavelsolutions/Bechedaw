@@ -68,3 +68,13 @@ Never commit real credentials.
 - `npm run type-check` - strict TypeScript validation
 - `npm run build` - compile to `dist`
 - `npm run start` - run compiled server
+
+## Vercel deployment
+
+The project is configured as an Express backend on Vercel:
+
+- `vercel.json` installs all dependencies, runs `npm run build`, and sets `outputDirectory` to `dist` so Vercel bundles the compiled `dist/app.js` instead of compiling TypeScript inside its function builder.
+- `build`-required packages such as TypeScript and the `@types/*` packages are kept in `dependencies`.
+- Database access is opened lazily on the first request (and cached across invocations) so the exported Express app also works in Vercel's serverless runtime.
+
+Run `vercel --prod` from this directory to deploy.

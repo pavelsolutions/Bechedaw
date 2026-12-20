@@ -1,4 +1,5 @@
 import express from "express";
+import { connectDatabase } from "./config/database.js";
 import { corsMiddleware } from "./middlewares/cors.js";
 import { errorHandler } from "./middlewares/error-handler.js";
 import { notFoundHandler } from "./middlewares/not-found.js";
@@ -31,6 +32,18 @@ const app = express();
 
 app.disable("x-powered-by");
 
+// Accept both root routes (for example /listings) and /api-prefixed routes
+// (for example /api/listings), so deployments can be configured with either.
+app.use((req, _res, next) => {
+  if (req.url === "/api" || req.url.startsWith("/api/") || req.url.startsWith("/api?")) {
+    req.url = req.url.slice(4) || "/";
+    if (req.url.startsWith("?")) {
+      req.url = `/${req.url}`;
+    }
+  }
+  next();
+});
+
 // Attach a request ID early so errors and responses can be traced.
 app.use(requestId);
 
@@ -40,6 +53,40 @@ app.use(corsMiddleware);
 
 // Global MVP rate limiting for all API requests.
 app.use(apiRateLimiter);
+
+// Friendly root response so visiting the deployed API URL does not 404.
+app.get("/", (_req, res) => {
+  res.json({
+    success: true,
+    name: "Bechedaw API",
+    status: "ok",
+    health: "/health/ready",
+    endpoints: [
+      "/health",
+      "/auth",
+      "/users",
+      "/categories",
+      "/listings",
+      "/orders",
+      "/reviews",
+      "/wishlist",
+      "/seller-applications",
+      "/payments",
+      "/ai",
+    ],
+  });
+});
+
+// Connect lazily on first request for serverless runtimes. In a long-running
+// process server.ts connects before listening, so this resolves immediately.
+app.use(async (_request, _response, next) => {
+  try {
+    await connectDatabase();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
 
 app.use("/payments/webhook", stripeWebhookRouter);
 

@@ -9,8 +9,9 @@ import { AuthAside } from "@/components/marketplace/auth-aside";
 import { toast } from "@/components/ui/toast";
 
 function dashboardForRole(role?: string | null) {
-  if (role === "admin") return "/dashboard/admin";
-  if (role === "seller") return "/dashboard/seller";
+  const normalized = role?.toLowerCase();
+  if (normalized === "admin") return "/dashboard/admin";
+  if (normalized === "seller") return "/dashboard/seller";
   return "/dashboard/user";
 }
 
@@ -28,10 +29,11 @@ export default function LoginPage() {
     const email = String(form.get("email") ?? "").trim();
     const password = String(form.get("password") ?? "");
 
+    // Do not pass callbackURL here: Better Auth would immediately redirect to
+    // it before we can resolve the user's role and pick the right dashboard.
     const result = await signIn.email({
       email,
       password,
-      callbackURL: "/",
     });
 
     setLoading(false);
@@ -59,7 +61,7 @@ export default function LoginPage() {
       description: "You are now logged in.",
       type: "success",
     });
-    router.push(destination);
+    router.replace(destination);
     router.refresh();
   };
 
