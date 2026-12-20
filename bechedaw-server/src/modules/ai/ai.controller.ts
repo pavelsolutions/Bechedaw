@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import { env } from "../../config/env.js";
 import { AppError } from "../../utils/app-error.js";
 
+// Ai Assistant
 export const chatWithAssistant = async (
   req: Request,
   res: Response,
