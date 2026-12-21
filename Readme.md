@@ -11,7 +11,7 @@ The repository contains a separate frontend and backend:
 ## Live URL
 
 - **Live Site Link:** https://bechedaw-client-liart.vercel.app
-- **Live Server Site Link:** https://bechedaw-server-zeta.vercel.app
+- **Live Server Link:** https://bechedaw-server-zeta.vercel.app
 - **GitHub Repository (Client & Server):** https://github.com/pavelsolutions/Bechedaw
 
 ## Test Credentials
