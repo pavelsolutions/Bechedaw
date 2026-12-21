@@ -90,3 +90,132 @@ export type AdminUser = {
   isBanned?: boolean;
   createdAt?: string;
 };
+
+export type ListingStatusPoint = {
+  status: string;
+  count: number;
+};
+
+export type OrderStatusPoint = {
+  status: string;
+  count: number;
+};
+
+export type MonthlyRevenuePoint = {
+  month: string;
+  label: string;
+  revenue: number;
+  paidOrders: number;
+};
+
+export type MonthlyOrderPoint = {
+  month: string;
+  label: string;
+  orders: number;
+  paidOrders: number;
+  revenue: number;
+};
+
+export type PopularCategory = {
+  categoryId: string;
+  name: string;
+  listingCount: number;
+  totalValue: number;
+};
+
+export type SellerPerformance = {
+  sellerId: string;
+  name: string;
+  email: string;
+  totalListings: number;
+  activeListings: number;
+  totalOrders: number;
+  paidOrders: number;
+  totalRevenue: number;
+};
+
+export type ApplicationTrendPoint = {
+  month: string;
+  label: string;
+  approved: number;
+  rejected: number;
+};
+
+export type UserAnalytics = {
+  generatedAt: string;
+  summary: {
+    totalOrders: number;
+    paidOrders: number;
+    totalSpent: number;
+    deliveredOrders: number;
+    activeOrders: number;
+    cancelledOrders: number;
+    wishlistCount: number;
+    totalReviews: number;
+    averageRating: number;
+  };
+  monthlyOrders: MonthlyOrderPoint[];
+  orderStatusDistribution: OrderStatusPoint[];
+};
+
+export type SellerAnalytics = {
+  generatedAt: string;
+  summary: {
+    totalListings: number;
+    totalViews: number;
+    activeListings: number;
+    pendingListings: number;
+    soldListings: number;
+    rejectedListings: number;
+    totalOrders: number;
+    paidOrders: number;
+    totalRevenue: number;
+    deliveredOrders: number;
+    activeOrders: number;
+    cancelledOrders: number;
+    averageOrderValue: number;
+  };
+  listingStatusDistribution: ListingStatusPoint[];
+  monthlyRevenue: MonthlyRevenuePoint[];
+  monthlyOrders: MonthlyOrderPoint[];
+  popularCategories: PopularCategory[];
+  orderStatusDistribution: OrderStatusPoint[];
+};
+
+export type AdminAnalytics = {
+  generatedAt: string;
+  summary: {
+    totalUsers: number;
+    totalSellers: number;
+    totalBuyers: number;
+    bannedUsers: number;
+    totalListings: number;
+    totalViews: number;
+    activeListings: number;
+    pendingListings: number;
+    soldListings: number;
+    rejectedListings: number;
+    totalOrders: number;
+    paidOrders: number;
+    totalRevenue: number;
+    deliveredOrders: number;
+    activeOrders: number;
+    cancelledOrders: number;
+    totalReviews: number;
+    averageRating: number;
+    paidPayments: number;
+    totalSellerApplications: number;
+    pendingSellerApplications: number;
+    approvedSellerApplications: number;
+    rejectedSellerApplications: number;
+    averageOrderValue: number;
+  };
+  listingStatusDistribution: ListingStatusPoint[];
+  orderStatusDistribution: OrderStatusPoint[];
+  monthlyRevenue: MonthlyRevenuePoint[];
+  monthlyOrders: MonthlyOrderPoint[];
+  popularCategories: PopularCategory[];
+  sellerPerformance: SellerPerformance[];
+  applicationStatusDistribution: Array<{ status: string; count: number }>;
+  approvalTrends: ApplicationTrendPoint[];
+};

@@ -1,13 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Heart, ShoppingBag, Wallet } from "lucide-react";
+import { Heart, PackageCheck, ShoppingBag, Wallet } from "lucide-react";
 import { useSession } from "@/lib/auth-client";
 import { apiJson } from "@/lib/api-client";
 import { API_BASE_URL } from "@/lib/api";
 import { formatDate, formatTaka } from "@/lib/format";
-import type { Category, Listing, Order, Review } from "@/lib/types";
+import type { Category, Listing, Order, Review, UserAnalytics } from "@/lib/types";
 import {
   DashboardLoading,
   DashboardShell,
@@ -19,6 +20,7 @@ import {
   type DashboardTab,
 } from "@/components/marketplace/dashboard-ui";
 import { ListingCard } from "@/components/marketplace/listing-card";
+import { OrderStatusCard, OrderTrendCard } from "@/components/marketplace/analytics-charts";
 import { OrdersPanel } from "@/components/marketplace/orders-panel";
 import { ProfileForm } from "@/components/marketplace/profile-form";
 import { SellerApplicationPanel } from "@/components/marketplace/seller-application-panel";
@@ -66,6 +68,7 @@ function UserDashboardContent() {
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [wishlist, setWishlist] = useState<Listing[] | null>(null);
   const [reviews, setReviews] = useState<Review[] | null>(null);
+  const [analytics, setAnalytics] = useState<UserAnalytics | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
@@ -112,11 +115,13 @@ function UserDashboardContent() {
         });
       }
     }
-    const [ordersResult, wishlistResult, reviewsResult] = await Promise.all([
-      apiJson<Order[]>("/orders/mine"),
-      apiJson<Listing[]>("/wishlist"),
-      apiJson<Review[]>("/reviews/mine"),
-    ]);
+    const [ordersResult, wishlistResult, reviewsResult, analyticsResult] =
+      await Promise.all([
+        apiJson<Order[]>("/orders/mine"),
+        apiJson<Listing[]>("/wishlist"),
+        apiJson<Review[]>("/reviews/mine"),
+        apiJson<UserAnalytics>("/analytics/user"),
+      ]);
 
     if (ordersResult.ok && Array.isArray(ordersResult.data)) {
       setOrders(ordersResult.data);
@@ -136,6 +141,17 @@ function UserDashboardContent() {
       setReviews([]);
       setError((current) => current || reviewsResult.error || "Could not load your reviews.");
     }
+    if (analyticsResult.ok && analyticsResult.data) {
+      setAnalytics(analyticsResult.data);
+    } else {
+      setAnalytics(null);
+      setError(
+        (current) =>
+          current ||
+          analyticsResult.error ||
+          "Could not load your dashboard statistics.",
+      );
+    }
     setLoaded(true);
   }, [needsPaymentReconciliation]);
 
@@ -144,10 +160,18 @@ function UserDashboardContent() {
     void load();
   }, [userId, role, load]);
 
+  const refreshAnalytics = useCallback(async () => {
+    const result = await apiJson<UserAnalytics>("/analytics/user");
+    if (result.ok && result.data) {
+      setAnalytics(result.data);
+    }
+  }, []);
+
   const refreshOrders = useCallback(async () => {
     const result = await apiJson<Order[]>("/orders/mine");
     if (result.ok && Array.isArray(result.data)) {
       setOrders(result.data);
+      void refreshAnalytics();
     } else {
       const message = result.error || "Could not refresh your orders.";
       setError(message);
@@ -157,12 +181,13 @@ function UserDashboardContent() {
         type: "error",
       });
     }
-  }, []);
+  }, [refreshAnalytics]);
 
   const refreshReviews = useCallback(async () => {
     const result = await apiJson<Review[]>("/reviews/mine");
     if (result.ok && Array.isArray(result.data)) {
       setReviews(result.data);
+      void refreshAnalytics();
     } else {
       const message = result.error || "Could not refresh your reviews.";
       setError(message);
@@ -172,7 +197,7 @@ function UserDashboardContent() {
         type: "error",
       });
     }
-  }, []);
+  }, [refreshAnalytics]);
 
   const categoryNames = useMemo(() => {
     const map = new Map<string, string>();
@@ -190,13 +215,6 @@ function UserDashboardContent() {
   const ordersList = orders ?? [];
   const wishlistList = wishlist ?? [];
   const reviewsList = reviews ?? [];
-  const spent = ordersList
-    .filter((order) => order.paymentStatus === "paid")
-    .reduce(
-      (total, order) =>
-        total + (typeof order.amount === "number" ? order.amount : 0),
-      0,
-    );
 
   return (
     <DashboardShell
@@ -235,20 +253,88 @@ function UserDashboardContent() {
       ) : null}
 
       {activeTab === "overview" ? (
-        <div className="flex flex-col gap-5">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <StatCard label="My orders" value={ordersList.length} icon={ShoppingBag} />
-            <StatCard label="Wishlist" value={wishlistList.length} icon={Heart} />
-            <StatCard label="Total spent" value={formatTaka(spent)} icon={Wallet} />
+        analytics ? (
+          <div className="flex flex-col gap-5">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <StatCard
+                label="Total orders"
+                value={analytics.summary.totalOrders}
+                icon={ShoppingBag}
+              />
+              <StatCard
+                label="Total spent"
+                value={formatTaka(analytics.summary.totalSpent)}
+                icon={Wallet}
+              />
+              <StatCard
+                label="Wishlist count"
+                value={analytics.summary.wishlistCount}
+                icon={Heart}
+              />
+              <StatCard
+                label="Delivered orders"
+                value={analytics.summary.deliveredOrders}
+                icon={PackageCheck}
+              />
+            </div>
+            <div className="grid gap-5 xl:grid-cols-2">
+              <OrderTrendCard
+                data={analytics.monthlyOrders}
+                title="Your monthly order trend"
+                subtitle="Orders you placed over the last 12 months."
+              />
+              <OrderStatusCard
+                data={analytics.orderStatusDistribution}
+                title="Your order statuses"
+              />
+            </div>
+            <OrdersPanel
+              title="Recent orders"
+              orders={ordersList.slice(0, 4)}
+              reviews={reviewsList}
+              onRefreshOrders={refreshOrders}
+              onRefreshReviews={refreshReviews}
+            />
+            <SectionCard
+              title="Recent reviews"
+              action={
+                <Link
+                  href="/dashboard/user?tab=reviews"
+                  className="text-xs font-extrabold text-primary"
+                >
+                  View all reviews
+                </Link>
+              }
+            >
+              {reviewsList.length ? (
+                <div className="flex flex-col">
+                  {reviewsList.slice(0, 3).map((review, index) => (
+                    <div
+                      key={review._id || `${review.orderId || "review"}-${index}`}
+                      className="border-b border-border py-4 first:pt-0 last:border-b-0 last:pb-0"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <strong>{review.rating} / 5 stars</strong>
+                        {review.createdAt ? (
+                          <span className="text-xs text-muted-foreground">
+                            {formatDate(review.createdAt)}
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className="mt-2 text-muted-foreground">
+                        {review.comment || "No comment."}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <EmptyState text="No reviews yet." />
+              )}
+            </SectionCard>
           </div>
-          <OrdersPanel
-            title="Recent orders"
-            orders={ordersList.slice(0, 4)}
-            reviews={reviewsList}
-            onRefreshOrders={refreshOrders}
-            onRefreshReviews={refreshReviews}
-          />
-        </div>
+        ) : (
+          <EmptyState text="Your dashboard statistics could not be loaded right now." />
+        )
       ) : null}
 
       {activeTab === "orders" ? (

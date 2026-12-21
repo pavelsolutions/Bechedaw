@@ -3,12 +3,18 @@
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Package, ShoppingBag, Wallet } from "lucide-react";
+import { Eye, Package, ShoppingBag, Wallet } from "lucide-react";
 import { useSession } from "@/lib/auth-client";
 import { apiJson, type ApiResult } from "@/lib/api-client";
 import { API_BASE_URL } from "@/lib/api";
 import { formatDate, formatTaka } from "@/lib/format";
-import type { Category, Listing, Order, Review } from "@/lib/types";
+import type {
+  Category,
+  Listing,
+  Order,
+  Review,
+  SellerAnalytics,
+} from "@/lib/types";
 import {
   DashboardLoading,
   DashboardShell,
@@ -21,6 +27,12 @@ import {
   type DashboardTab,
 } from "@/components/marketplace/dashboard-ui";
 import { ConfirmDialog } from "@/components/marketplace/confirm-dialog";
+import {
+  ListingStatusCard,
+  OrderTrendCard,
+  PopularCategoriesCard,
+  RevenueTrendCard,
+} from "@/components/marketplace/analytics-charts";
 import { ListingForm } from "@/components/marketplace/listing-form";
 import { OrdersPanel } from "@/components/marketplace/orders-panel";
 import { ProfileForm } from "@/components/marketplace/profile-form";
@@ -64,6 +76,7 @@ function SellerDashboardContent() {
   const [sales, setSales] = useState<Order[]>([]);
   const [purchases, setPurchases] = useState<Order[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [analytics, setAnalytics] = useState<SellerAnalytics | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoriesReady, setCategoriesReady] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -87,23 +100,36 @@ function SellerDashboardContent() {
     };
   }, []);
 
+  const refreshAnalytics = useCallback(async () => {
+    const result = await apiJson<SellerAnalytics>("/analytics/seller");
+    if (result.ok && result.data) {
+      setAnalytics(result.data);
+    }
+  }, []);
+
   const load = useCallback(async () => {
     setLoaded(false);
     setError("");
 
-    const [listingsResult, salesResult, purchasesResult, reviewsResult] =
-      await Promise.all([
-        approved
-          ? apiJson<Listing[]>("/listings/seller/mine")
-          : Promise.resolve<ApiResult<Listing[]>>({
-              ok: true,
-              status: 200,
-              data: [],
-            }),
-        apiJson<Order[]>("/orders/sales"),
-        apiJson<Order[]>("/orders/mine"),
-        apiJson<Review[]>("/reviews/mine"),
-      ]);
+    const [
+      listingsResult,
+      salesResult,
+      purchasesResult,
+      reviewsResult,
+      analyticsResult,
+    ] = await Promise.all([
+      approved
+        ? apiJson<Listing[]>("/listings/seller/mine")
+        : Promise.resolve<ApiResult<Listing[]>>({
+            ok: true,
+            status: 200,
+            data: [],
+          }),
+      apiJson<Order[]>("/orders/sales"),
+      apiJson<Order[]>("/orders/mine"),
+      apiJson<Review[]>("/reviews/mine"),
+      apiJson<SellerAnalytics>("/analytics/seller"),
+    ]);
 
     let firstError = "";
 
@@ -135,6 +161,17 @@ function SellerDashboardContent() {
       if (!firstError) firstError = reviewsResult.error || "Could not load your reviews.";
     }
 
+    if (analyticsResult.ok && analyticsResult.data) {
+      setAnalytics(analyticsResult.data);
+    } else {
+      setAnalytics(null);
+      if (!firstError) {
+        firstError =
+          analyticsResult.error ||
+          "Could not load your seller dashboard statistics.";
+      }
+    }
+
     setError(firstError);
     setLoaded(true);
   }, [approved]);
@@ -154,37 +191,41 @@ function SellerDashboardContent() {
     const result = await apiJson<Listing[]>("/listings/seller/mine");
     if (result.ok && Array.isArray(result.data)) {
       setListings(result.data);
+      void refreshAnalytics();
     } else if (!result.ok) {
       setError(result.error || "Could not refresh your listings.");
     }
-  }, [approved]);
+  }, [approved, refreshAnalytics]);
 
   const refreshSales = useCallback(async () => {
     const result = await apiJson<Order[]>("/orders/sales");
     if (result.ok && Array.isArray(result.data)) {
       setSales(result.data);
+      void refreshAnalytics();
     } else {
       setError(result.error || "Could not refresh your sales.");
     }
-  }, []);
+  }, [refreshAnalytics]);
 
   const refreshPurchases = useCallback(async () => {
     const result = await apiJson<Order[]>("/orders/mine");
     if (result.ok && Array.isArray(result.data)) {
       setPurchases(result.data);
+      void refreshAnalytics();
     } else {
       setError(result.error || "Could not refresh your purchases.");
     }
-  }, []);
+  }, [refreshAnalytics]);
 
   const refreshReviews = useCallback(async () => {
     const result = await apiJson<Review[]>("/reviews/mine");
     if (result.ok && Array.isArray(result.data)) {
       setReviews(result.data);
+      void refreshAnalytics();
     } else {
       setError(result.error || "Could not refresh your reviews.");
     }
-  }, []);
+  }, [refreshAnalytics]);
 
   const deleteListing = async (listing: Listing) => {
     setError("");
@@ -207,6 +248,7 @@ function SellerDashboardContent() {
     setListings((current) =>
       current.filter((item) => item._id !== listing._id),
     );
+    void refreshAnalytics();
     setNotice("Listing removed.");
     toast.add({
       title: "Listing removed",
@@ -225,15 +267,6 @@ function SellerDashboardContent() {
   const paidSales = useMemo(
     () => sales.filter((order) => order.paymentStatus === "paid"),
     [sales],
-  );
-  const revenue = useMemo(
-    () =>
-      paidSales.reduce(
-        (total, order) =>
-          total + (typeof order.amount === "number" ? order.amount : 0),
-        0,
-      ),
-    [paidSales],
   );
   const editingListing = useMemo(
     () => (editId ? listings.find((item) => item._id === editId) : undefined),
@@ -297,34 +330,52 @@ function SellerDashboardContent() {
 
       <div className="flex flex-col gap-5">
         {activeTab === "overview" ? (
-          <>
-            <div className="grid gap-4 sm:grid-cols-3">
-              <StatCard
-                label="My listings"
-                value={listings.length}
-                icon={Package}
-              />
-              <StatCard
-                label="Orders received"
-                value={sales.length}
-                icon={ShoppingBag}
-              />
-              <StatCard
-                label="Earnings"
-                value={formatTaka(revenue)}
-                icon={Wallet}
-              />
-            </div>
-            <SectionCard title="Recent orders">
-              <OrdersPanel
-                title="Recent orders"
-                bare
-                readOnly
-                orders={sales.slice(0, 4)}
-                onRefreshOrders={refreshSales}
-              />
-            </SectionCard>
-          </>
+          analytics ? (
+            <>
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <StatCard
+                  label="My listings"
+                  value={analytics.summary.totalListings}
+                  icon={Package}
+                />
+                <StatCard
+                  label="Orders received"
+                  value={analytics.summary.totalOrders}
+                  icon={ShoppingBag}
+                />
+                <StatCard
+                  label="Revenue"
+                  value={formatTaka(analytics.summary.totalRevenue)}
+                  icon={Wallet}
+                />
+                <StatCard
+                  label="Active listings"
+                  value={analytics.summary.activeListings}
+                  icon={Eye}
+                />
+              </div>
+              <div className="grid gap-5 xl:grid-cols-2">
+                <RevenueTrendCard data={analytics.monthlyRevenue} />
+                <OrderTrendCard data={analytics.monthlyOrders} />
+                <ListingStatusCard
+                  data={analytics.listingStatusDistribution}
+                  title="Listing status distribution"
+                />
+                <PopularCategoriesCard data={analytics.popularCategories} />
+              </div>
+              <SectionCard title="Recent orders">
+                <OrdersPanel
+                  title="Recent orders"
+                  bare
+                  readOnly
+                  orders={sales.slice(0, 4)}
+                  onRefreshOrders={refreshSales}
+                />
+              </SectionCard>
+            </>
+          ) : (
+            <EmptyState text="Seller dashboard statistics could not be loaded right now." />
+          )
         ) : null}
 
         {activeTab === "listings" ? (
@@ -463,10 +514,16 @@ function SellerDashboardContent() {
 
         {activeTab === "earnings" ? (
           <SectionCard title="Earnings overview">
-            <p className="text-sm text-muted-foreground">Paid orders</p>
+            <p className="text-sm text-muted-foreground">Paid orders revenue</p>
             <p className="mt-2 text-3xl font-extrabold text-primary">
-              {formatTaka(revenue)}
+              {formatTaka(analytics?.summary.totalRevenue ?? 0)}
             </p>
+            {analytics ? (
+              <p className="mt-1 text-xs text-muted-foreground">
+                {analytics.summary.paidOrders} paid orders · Average order{" "}
+                {formatTaka(analytics.summary.averageOrderValue)}
+              </p>
+            ) : null}
             <div className="mt-6">
               <OrdersPanel
                 title="Earnings overview"

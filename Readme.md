@@ -71,9 +71,10 @@ bechedaw/
 - Reviews are publicly visible on listing pages (excluding removed reviews).
 
 ### Dashboards
-- **User dashboard**: Overview, My orders (pay, cancel, mark delivered, leave review), Wishlist, My reviews, Profile, Become a seller.
-- **Seller dashboard**: Overview, My listings, Create listing, My sales, My purchases, Earnings, Reviews, Profile.
-- **Admin dashboard**: Overview, Users, Seller applications, Listings moderation (approve/reject pending listings), Categories (add/edit image and description), Orders, Payments, Reviews moderation, Reports, Profile.
+- **User dashboard**: Overview (total orders, total spent, wishlist count, recent orders, recent reviews, monthly order trend, order status), My orders (pay, cancel, mark delivered, leave review), Wishlist, My reviews, Profile, Become a seller.
+- **Seller dashboard**: Overview (total listings, orders, revenue, listing status distribution, monthly revenue trend, monthly order trend, popular categories), My listings, Create listing, My sales, My purchases, Earnings, Reviews, Profile.
+- **Admin dashboard**: Overview (platform-wide users, sellers, listings, orders, revenue, listing/order status distribution, monthly revenue and order trends, popular categories, seller performance table, pending seller application counts and approval trends), Users, Seller applications, Listings moderation (approve/reject pending listings), Categories (add/edit image and description), Orders, Payments, Reviews moderation, Reports, Profile.
+- All dashboard statistics and charts are computed on the backend with MongoDB aggregation pipelines; no dashboard totals or trends are calculated on the frontend.
 
 ### Backend API Modules
 - **Auth**: JWT verification against JWKS with role-based access control.
@@ -85,6 +86,7 @@ bechedaw/
 - **Reviews**: Create for delivered orders (one per order), list own reviews, public listing reviews, admin moderation.
 - **Seller Applications**: Submission and admin approval/rejection with notes.
 - **Admin**: Overview metrics, user management (including bans), orders, payments, reviews, reports.
+- **Analytics**: Aggregation-pipeline dashboard statistics at `GET /analytics/user`, `GET /analytics/seller`, and `GET /analytics/admin` using `$match`, `$group`, `$project`, `$lookup`, `$unwind`, `$sort`, and `$switch` for seller revenue/listing/order totals, monthly revenue and order trends, listing/order status distributions, popular categories, platform-wide admin metrics, per-seller performance, and seller application counts/approval trends.
 - **AI**: Gemini chat endpoint for the assistant.
 - **Health**: API/database health check.
 - **Platform**: Helmet security headers, CORS, request IDs, centralized error handling, Zod validation, and a global API rate limit of **1000 requests per 15 minutes** per client.

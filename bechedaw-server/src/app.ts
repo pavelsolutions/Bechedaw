@@ -22,6 +22,7 @@ import { orderRouter } from "./modules/order/order.routes.js";
 import { reviewRouter } from "./modules/review/review.routes.js";
 import { wishlistRouter } from "./modules/wishlist/wishlist.routes.js";
 import { adminRouter } from "./modules/admin/admin.routes.js";
+import { analyticsRouter } from "./modules/analytics/analytics.routes.js";
 import { aiRouter } from "./modules/ai/ai.routes.js";
 import {
   paymentRouter,
@@ -71,6 +72,7 @@ app.get("/", (_req, res) => {
       "/reviews",
       "/wishlist",
       "/seller-applications",
+      "/analytics",
       "/payments",
       "/ai",
     ],
@@ -106,6 +108,7 @@ app.use("/reviews", reviewRouter);
 app.use("/wishlist", wishlistRouter);
 app.use("/admin/seller-applications", sellerApplicationAdminRouter);
 app.use("/admin", adminRouter);
+app.use("/analytics", analyticsRouter);
 app.use("/ai", aiRouter);
 app.use("/payments", paymentRouter);
 

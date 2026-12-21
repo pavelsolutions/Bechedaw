@@ -14,6 +14,7 @@ import { useSession } from "@/lib/auth-client";
 import { apiJson } from "@/lib/api-client";
 import { formatDate, formatTaka } from "@/lib/format";
 import type {
+  AdminAnalytics,
   AdminUser,
   Category,
   Listing,
@@ -34,6 +35,15 @@ import {
   type DashboardTab,
 } from "@/components/marketplace/dashboard-ui";
 import { OrdersPanel } from "@/components/marketplace/orders-panel";
+import {
+  ApprovalTrendsCard,
+  ListingStatusCard,
+  OrderStatusCard,
+  OrderTrendCard,
+  PopularCategoriesCard,
+  RevenueTrendCard,
+  SellerPerformanceCard,
+} from "@/components/marketplace/analytics-charts";
 import { ConfirmDialog } from "@/components/marketplace/confirm-dialog";
 import { ProfileForm } from "@/components/marketplace/profile-form";
 import {
@@ -52,16 +62,6 @@ type ConfirmRequest = {
   confirmLabel?: string;
   destructive?: boolean;
   onConfirm: () => void | Promise<void>;
-};
-
-type AdminOverview = {
-  totalUsers: number;
-  totalSellers: number;
-  listingCounts: Record<string, number>;
-  totalOrders: number;
-  totalRevenue: number;
-  paidPayments: number;
-  pendingSellerApplications: number;
 };
 
 type SessionUser = {
@@ -128,10 +128,7 @@ function AdminDashboardContent() {
   const userId = user?.id;
   const role = user?.role;
 
-  const [overview, setOverview] = useState<AdminOverview | null>(null);
-  const [overviewPayments, setOverviewPayments] = useState<Payment[] | null>(
-    null,
-  );
+  const [overview, setOverview] = useState<AdminAnalytics | null>(null);
   const [overviewLoaded, setOverviewLoaded] = useState(false);
 
   const [users, setUsers] = useState<AdminUser[] | null>(null);
@@ -229,25 +226,13 @@ function AdminDashboardContent() {
       let message = "";
 
       if (activeTab === "overview") {
-        const [overviewResult, paymentsResult] = await Promise.all([
-          apiJson<AdminOverview>("/admin/overview"),
-          apiJson<Payment[]>("/admin/payments"),
-        ]);
+        const analyticsResult = await apiJson<AdminAnalytics>("/analytics/admin");
         if (cancelled) return;
-        if (
-          overviewResult.ok &&
-          overviewResult.data &&
-          paymentsResult.ok &&
-          Array.isArray(paymentsResult.data)
-        ) {
-          setOverview(overviewResult.data);
-          setOverviewPayments(paymentsResult.data);
+        if (analyticsResult.ok && analyticsResult.data) {
+          setOverview(analyticsResult.data);
           setOverviewLoaded(true);
         } else {
-          message =
-            overviewResult.error ||
-            paymentsResult.error ||
-            "Could not load the overview.";
+          message = analyticsResult.error || "Could not load the overview.";
         }
       } else if (activeTab === "users") {
         const query = usersQuery
@@ -897,36 +882,6 @@ function AdminDashboardContent() {
     });
   };
 
-  const paidRevenue = useMemo(
-    () =>
-      (overviewPayments ?? [])
-        .filter((payment) => payment.status === "paid")
-        .reduce(
-          (total, payment) =>
-            total + (typeof payment.amount === "number" ? payment.amount : 0),
-          0,
-        ),
-    [overviewPayments],
-  );
-  const listingStatuses = useMemo(
-    () =>
-      Object.entries(overview?.listingCounts ?? {})
-        .map(([status, count]) => ({
-          status,
-          count: typeof count === "number" ? count : Number(count) || 0,
-        }))
-        .sort((a, b) => b.count - a.count),
-    [overview],
-  );
-  const totalListings = useMemo(
-    () => listingStatuses.reduce((total, item) => total + item.count, 0),
-    [listingStatuses],
-  );
-  const maxListingCount = Math.max(
-    1,
-    ...listingStatuses.map((item) => item.count),
-  );
-
   const categoryNames = useMemo(() => {
     const map = new Map<string, string>();
     for (const category of categories ?? []) {
@@ -1022,61 +977,94 @@ function AdminDashboardContent() {
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 <StatCard
                   label="Total users"
-                  value={overview.totalUsers}
+                  value={overview.summary.totalUsers}
                   icon={Users}
                 />
                 <StatCard
                   label="Sellers"
-                  value={overview.totalSellers}
+                  value={overview.summary.totalSellers}
                   icon={Store}
                 />
                 <StatCard
                   label="Listings"
-                  value={totalListings}
+                  value={overview.summary.totalListings}
                   icon={Package}
                 />
                 <StatCard
                   label="Orders"
-                  value={overview.totalOrders}
+                  value={overview.summary.totalOrders}
                   icon={ShoppingBag}
                 />
                 <StatCard
                   label="Revenue"
-                  value={formatTaka(paidRevenue)}
+                  value={formatTaka(overview.summary.totalRevenue)}
                   icon={Wallet}
                 />
                 <StatCard
                   label="Pending applications"
-                  value={overview.pendingSellerApplications}
+                  value={overview.summary.pendingSellerApplications}
                   icon={ClipboardList}
                 />
               </div>
-              <SectionCard title="Listing status">
-                {listingStatuses.length ? (
-                  <div className="flex flex-col gap-4">
-                    {listingStatuses.map((item) => (
-                      <div key={item.status} className="flex flex-col gap-2">
-                        <div className="flex items-center justify-between gap-3 text-sm">
-                          <StatusPill value={item.status} />
-                          <strong>{item.count}</strong>
-                        </div>
-                        <div className="h-2 overflow-hidden rounded-full bg-muted">
-                          <div
-                            className="h-full rounded-full bg-primary"
-                            style={{
-                              width: `${Math.max(
-                                4,
-                                Math.round((item.count / maxListingCount) * 100),
-                              )}%`,
-                            }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <EmptyState text="No listings yet." />
-                )}
+              <div className="grid gap-5 xl:grid-cols-2">
+                <RevenueTrendCard
+                  data={overview.monthlyRevenue}
+                  title="Platform monthly revenue trend"
+                />
+                <OrderTrendCard data={overview.monthlyOrders} />
+                <ListingStatusCard
+                  data={overview.listingStatusDistribution}
+                  title="Listing status distribution"
+                />
+                <OrderStatusCard
+                  data={overview.orderStatusDistribution}
+                  title="Order status distribution"
+                />
+                <PopularCategoriesCard data={overview.popularCategories} />
+                <ApprovalTrendsCard data={overview.approvalTrends} />
+              </div>
+              <SellerPerformanceCard rows={overview.sellerPerformance} />
+              <SectionCard title="Platform summary">
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {(
+                    [
+                      ["Active listings", overview.summary.activeListings],
+                      ["Pending listings", overview.summary.pendingListings],
+                      ["Sold listings", overview.summary.soldListings],
+                      ["Total listing views", overview.summary.totalViews],
+                      ["Paid orders", overview.summary.paidOrders],
+                      ["Delivered orders", overview.summary.deliveredOrders],
+                      [
+                        "Average order value",
+                        formatTaka(overview.summary.averageOrderValue),
+                      ],
+                      [
+                        "Average rating",
+                        `${overview.summary.averageRating} / 5`,
+                      ],
+                      ["Total reviews", overview.summary.totalReviews],
+                      ["Paid payments", overview.summary.paidPayments],
+                      [
+                        "Approved applications",
+                        overview.summary.approvedSellerApplications,
+                      ],
+                      [
+                        "Rejected applications",
+                        overview.summary.rejectedSellerApplications,
+                      ],
+                    ] as Array<[string, string | number]>
+                  ).map(([label, value]) => (
+                    <div
+                      key={label}
+                      className="rounded-lg bg-muted/60 px-4 py-3"
+                    >
+                      <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                        {label}
+                      </p>
+                      <p className="mt-1 text-lg font-extrabold">{value}</p>
+                    </div>
+                  ))}
+                </div>
               </SectionCard>
             </>
           ) : (

@@ -28,6 +28,14 @@ Express and MongoDB API for the Bechedaw pre-owned community marketplace. Writte
 - Seller application submission, admin approval/rejection with review notes.
 - Admin overview, users management (including ban/unban), orders, payments, reviews, and reports endpoints.
 
+### Analytics (MongoDB aggregation pipelines)
+- Role-protected analytics endpoints:
+  - `GET /analytics/user` (authenticated buyer) - total orders, total spent, wishlist count, review stats, order status distribution, and 12-month order trend.
+  - `GET /analytics/seller` (seller role) - total listings, orders, revenue, average order value, active/pending/sold/rejected listing distribution, 12-month monthly revenue and order trends, order status distribution, and most popular categories (listing counts) for the seller.
+  - `GET /analytics/admin` (admin role) - platform-wide user/seller/listing/order/revenue/review/payment stats, listing and order status distributions, 12-month monthly revenue and order trends, most popular categories, top seller performance (listings, orders, revenue per seller), seller application status counts, pending applications, and 12-month approval trends.
+- All statistics are produced on the server with MongoDB aggregation pipelines using `$match`, `$group`, `$project`, `$lookup`, `$unwind`, `$sort`, `$switch`, and conditional `$sum` expressions; frontend dashboards only render API results.
+- All three dashboards display these backend statistics and charts (Recharts) without recalculating totals or trends on the client.
+
 ### AI assistant
 - Gemini-powered chat endpoint used by the Bechedaw Assistant widget.
 

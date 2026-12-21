@@ -28,9 +28,10 @@ Next.js (App Router) frontend for the Bechedaw pre-owned community marketplace. 
 - Public listing reviews and ratings displayed on listing detail pages.
 
 ### Dashboards
-- **User dashboard**: Overview, My orders (with Mark as delivered and Leave review), Wishlist, My reviews, Profile, Become a seller.
-- **Seller dashboard**: Overview, My listings, Create listing, My sales, My purchases, Earnings, Reviews, Profile.
-- **Admin dashboard**: Overview, Users, Seller applications, Listings moderation (approve/reject pending listings), Categories (add/edit image and description), Orders, Payments, Reviews moderation, Reports, Profile.
+- **User dashboard**: Overview with backend-generated statistics (total orders, total spent, wishlist count, recent orders, recent reviews, monthly order trend chart, order status chart), My orders (with Mark as delivered and Leave review), Wishlist, My reviews, Profile, Become a seller.
+- **Seller dashboard**: Overview with backend aggregation analytics (total listings, orders, revenue, active listings, revenue trend, order trend, listing status distribution, popular categories), My listings, Create listing, My sales, My purchases, Earnings, Reviews, Profile.
+- **Admin dashboard**: Overview with platform-wide backend aggregation analytics (users, sellers, listings, orders, revenue, listing/order status distributions, monthly revenue/order trends, popular categories, seller performance table, pending seller application counts, approval trends), Users, Seller applications, Listings moderation (approve/reject pending listings), Categories (add/edit image and description), Orders, Payments, Reviews moderation, Reports, Profile.
+- Dashboard totals, distributions, and trends are fetched from `/analytics/user`, `/analytics/seller`, and `/analytics/admin` rather than calculated in the browser.
 
 ### UI/UX
 - Global toast notifications via a shared `Toaster` and `toast.add(...)` API.
