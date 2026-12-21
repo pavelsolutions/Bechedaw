@@ -8,6 +8,24 @@ The repository contains a separate frontend and backend:
 - `bechedaw-server/` — Express + MongoDB REST API
 - `documentation/` — project requirements, architecture, database, auth, API, and roadmap docs
 
+## Live URL
+
+- **Live Site Link:** https://bechedaw-client-liart.vercel.app
+- **Live Server Site Link:** https://bechedaw-server-zeta.vercel.app
+- **GitHub Repository (Client & Server):** https://github.com/pavelsolutions/Bechedaw
+
+## Test Credentials
+
+Use these seeded reviewer accounts on the live site:
+
+| Role | Email | Password | Access |
+| --- | --- | --- | --- |
+| Admin | `admin.test@example.com` | `Bechedaw@2026` | Admin dashboard, moderation, users, listings, orders, payments, categories, applications, reviews, and analytics |
+| Seller | `seller.test@example.com` | `Bechedaw@2026` | Approved seller dashboard, listings, sales, earnings, and seller analytics |
+| Buyer / User | `buyer.test@example.com` | `Bechedaw@2026` | Buyer dashboard, wishlist, checkout, orders, reviews, and seller application |
+
+> These accounts are intended for project review and testing only.
+
 ## Tech Stack
 
 | Layer | Technology |
@@ -19,6 +37,19 @@ The repository contains a separate frontend and backend:
 | Payments | Stripe Checkout |
 | AI | Google Gemini (Bechedaw Assistant) |
 | UI libraries | Lucide icons, Base UI/shadcn primitives, toast system |
+
+## Key Features
+
+- Role-based authentication with distinct buyer, seller, and admin dashboards and post-login redirects.
+- Dynamic marketplace storefront with search, filters, sorting, category pages, listing details, wishlist, and 6-per-page browse pagination.
+- Animated homepage with Framer Motion sections, category covers, featured listings, and responsive floating navbar.
+- Checkout with recipient details, Stripe payment flow, order lifecycle tracking, PDF payment receipts, and verified buyer reviews.
+- Seller tools for creating, editing, and managing listings, tracking sales/purchases, and viewing earnings.
+- Admin moderation for listings, categories, users, seller applications, payments, orders, and reviews.
+- Backend-generated analytics across all three dashboards using MongoDB aggregation pipelines (`$match`, `$group`, `$project`, `$lookup`, `$unwind`, `$sort`, `$switch`).
+- Order details pages with listing, seller, payment, delivery, timeline, review, and receipt information.
+- Gemini-powered Bechedaw Assistant chat widget.
+- Loading skeletons, route loading states, toast notifications, accessible confirm dialogs, and reduced-motion support.
 
 ## Project Structure
 
@@ -93,6 +124,54 @@ bechedaw/
 - **Health**: API/database health check.
 - **Platform**: Helmet security headers, CORS, request IDs, centralized error handling, Zod validation, and a global API rate limit of **1000 requests per 15 minutes** per client.
 
+## npm Packages Used
+
+### Client (`bechedaw-client`)
+
+| Package | Version | Purpose |
+| --- | --- | --- |
+| `next` | `16.5.2` | Next.js App Router frontend and auth proxy |
+| `react` / `react-dom` | `19.3.1` | UI runtime |
+| `typescript` | `^5` | Type checking |
+| `tailwindcss` / `@tailwindcss/turbopack` | `4.3.3` | Styling |
+| `framer-motion` | `^15.0.3` | Homepage and section animations |
+| `recharts` | `^3.8.0` | Dashboard analytics charts |
+| `lucide-react` | `^1.93.0` | Icons |
+| `better-auth` | `^1.7.30` | Authentication and JWT plugin |
+| `@better-auth/mongo-adapter` | `^1.7.30` | MongoDB adapter for Better Auth |
+| `mongodb` | `^7.10.1` | MongoDB driver for auth |
+| `@base-ui/react` | `^1.9.0` | Accessible UI primitives |
+| `@shadcn/react`, `shadcn` | `^0.3.1`, `^4.24.1` | UI component tooling/primitives |
+| `class-variance-authority`, `cn` | `^0.7.1`, `^0.5.2` | Component class utilities |
+| `cmdk` | `^1.1.1` | Command menu primitive |
+| `date-fns` | `^4.4.0` | Date utilities |
+| `embla-carousel-react` | `^8.6.0` | Carousel primitive |
+| `input-otp` | `^1.5.0` | OTP input primitive |
+| `react-day-picker` | `^10.0.3` | Calendar primitive |
+| `react-resizable-panels` | `^4.27.5` | Resizable layout primitive |
+| `shiki` | `^4.6.1` | Syntax highlighting |
+| `tw-animate-css` | `^1.5.0` | Tailwind animation utilities |
+| `eslint`, `eslint-config-next` | `^10`, `16.5.2` | Linting |
+| `babel-plugin-react-compiler` | `1.0.0` | React compiler support |
+| `@types/node`, `@types/react`, `@types/react-dom` | `^20`, `^19`, `^19` | TypeScript types |
+
+### Server (`bechedaw-server`)
+
+| Package | Version | Purpose |
+| --- | --- | --- |
+| `express` | `^5.3.0` | REST API server |
+| `mongoose` | `^9.13.6` | MongoDB models, native collection access, and aggregation pipelines |
+| `zod` | `^4.6.7` | Request validation |
+| `jose` | `^6.3.1` | JWKS JWT verification |
+| `cors` | `^2.8.6` | Origin-restricted CORS |
+| `helmet` | `^9.0.0` | Security headers |
+| `express-rate-limit` | `^8.7.6` | Global API rate limiting |
+| `dotenv` | `^18.0.10` | Environment configuration |
+| `stripe` | `^23.4.0` | Stripe Checkout and payment confirmation |
+| `typescript` | `^5.8.3` | TypeScript compilation |
+| `tsx` | `^4.23.16` | Development watch runner |
+| `@types/cors`, `@types/express`, `@types/node` | `^2.8.19`, `^5.0.6`, `^26.6.12` | TypeScript types |
+
 ## Local Development
 
 ### Prerequisites
@@ -161,7 +240,7 @@ Detailed design and requirements are in `documentation/`:
 - `DEVELOPMENT_ROADMAP.md`
 
 ## Security Notes
-- Never commit real credentials or `.env` files.
+- Never commit real production credentials or `.env` files; the credentials listed above are seeded test accounts for project review only.
 - Backend verifies Better Auth JWTs through the configured JWKS endpoint.
 - Role-based authorization protects seller and admin operations.
 - Helmet, CORS, request IDs, validation, and rate limiting are applied globally.

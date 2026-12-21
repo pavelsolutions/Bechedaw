@@ -2,6 +2,18 @@
 
 Next.js (App Router) frontend for the Bechedaw pre-owned community marketplace. Built with React, Tailwind CSS, Better Auth, Framer Motion, and Stripe Checkout.
 
+## Live URL & Test Credentials
+
+- **Live Site Link:** https://bechedaw-client-liart.vercel.app
+- **Live Server Site Link:** https://bechedaw-server-zeta.vercel.app
+- **GitHub Repository (Client & Server):** https://github.com/pavelsolutions/Bechedaw
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin.test@example.com` | `Bechedaw@2026` |
+| Seller | `seller.test@example.com` | `Bechedaw@2026` |
+| Buyer / User | `buyer.test@example.com` | `Bechedaw@2026` |
+
 ## Features
 
 ### Homepage & storefront

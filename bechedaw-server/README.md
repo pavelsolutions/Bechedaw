@@ -2,6 +2,18 @@
 
 Express and MongoDB API for the Bechedaw pre-owned community marketplace. Written in TypeScript with Zod validation, JWT authentication via JWKS, Stripe payments, and Gemini AI.
 
+## Live URL & Test Credentials
+
+- **Live Server Site Link:** https://bechedaw-server-zeta.vercel.app
+- **Live Site Link:** https://bechedaw-client-liart.vercel.app
+- **GitHub Repository (Client & Server):** https://github.com/pavelsolutions/Bechedaw
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin.test@example.com` | `Bechedaw@2026` |
+| Seller | `seller.test@example.com` | `Bechedaw@2026` |
+| Buyer / User | `buyer.test@example.com` | `Bechedaw@2026` |
+
 ## Features
 
 ### Authentication & users
