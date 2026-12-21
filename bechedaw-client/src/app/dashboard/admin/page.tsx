@@ -1393,6 +1393,7 @@ function AdminDashboardContent() {
             orders={orderRows}
             loading={showLoading}
             readOnly
+            detailsBasePath="/dashboard/admin/orders"
             onRefreshOrders={refreshOrders}
           />
         ) : null}

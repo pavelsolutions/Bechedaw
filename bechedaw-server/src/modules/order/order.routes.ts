@@ -4,6 +4,7 @@ import { validate } from "../../middlewares/validate.js";
 import { asyncHandler } from "../../utils/async-handler.js";
 import {
   createOrder,
+  downloadOrderReceipt,
   getOwnedOrder,
   listMyOrders,
   listMySales,
@@ -25,6 +26,11 @@ orderRouter.get(
   authenticate,
   requireRoles("seller"),
   asyncHandler(listMySales),
+);
+orderRouter.get(
+  "/:id/receipt",
+  authenticate,
+  asyncHandler(downloadOrderReceipt),
 );
 orderRouter.get("/:id", authenticate, asyncHandler(getOwnedOrder));
 orderRouter.patch(

@@ -19,6 +19,8 @@ Express and MongoDB API for the Bechedaw pre-owned community marketplace. Writte
 ### Orders, payments & reviews
 - Orders persist `recipientName`, `recipientPhone`, and `shippingAddress`.
 - Order status flow includes `pending → confirmed` (after payment), `confirmed → shipped` (seller), `shipped → delivered` (buyer), and cancellation where allowed.
+- `GET /orders/:id` returns enriched order details (listing, seller, buyer, payment summary, review, and status history) for the buyer, seller, or an admin.
+- `GET /orders/:id/receipt` returns a downloadable PDF payment receipt for paid orders after the same ownership check.
 - Stripe Checkout session creation and payment return/confirmation handling.
 - Payment attempt tracking uses a partial unique index (`paymentAttempts.attemptId` when it is a string) to avoid duplicate-key failures on checkout transactions.
 - Buyer reviews: create a review for a delivered order (one review per order, rating 1–5 with comment), list personal reviews, and public listing reviews (`GET /reviews/listing/:id`) excluding removed reviews.

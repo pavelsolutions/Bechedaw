@@ -15,7 +15,7 @@ const corsOptions: CorsOptions = {
   },
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization", "X-Request-Id"],
-  exposedHeaders: ["X-Request-Id"],
+  exposedHeaders: ["X-Request-Id", "Content-Disposition"],
   // The approved architecture sends API auth in a Bearer header, so
   // cross-origin cookies/credentials are not enabled.
   credentials: false,

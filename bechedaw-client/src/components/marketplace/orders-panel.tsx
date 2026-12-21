@@ -1,8 +1,9 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 import { Star } from "lucide-react";
-import { apiJson } from "@/lib/api-client";
+import { apiJson, downloadOrderReceipt } from "@/lib/api-client";
 import { formatDate, formatTaka } from "@/lib/format";
 import type { Order, Review } from "@/lib/types";
 import {
@@ -26,6 +27,7 @@ type OrdersPanelProps = {
   allowShip?: boolean;
   readOnly?: boolean;
   bare?: boolean;
+  detailsBasePath?: string;
   onRefreshOrders: () => Promise<void> | void;
   onRefreshReviews?: () => Promise<void> | void;
 };
@@ -43,10 +45,12 @@ export function OrdersPanel({
   allowShip = false,
   readOnly = false,
   bare = false,
+  detailsBasePath,
   onRefreshOrders,
   onRefreshReviews,
 }: OrdersPanelProps) {
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [receiptBusyId, setReceiptBusyId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [reviewOpenId, setReviewOpenId] = useState<string | null>(null);
@@ -87,6 +91,29 @@ export function OrdersPanel({
       type: "success",
     });
     await onRefreshOrders();
+  };
+
+  const downloadReceipt = async (order: Order) => {
+    resetFeedback();
+    setReceiptBusyId(order._id);
+    const result = await downloadOrderReceipt(order._id);
+    setReceiptBusyId(null);
+    if (!result.ok) {
+      const message =
+        result.error || "The payment receipt could not be downloaded.";
+      setError(message);
+      toast.add({
+        title: "Receipt not downloaded",
+        description: message,
+        type: "error",
+      });
+      return;
+    }
+    toast.add({
+      title: "Receipt downloaded",
+      description: "Your payment receipt has been saved.",
+      type: "success",
+    });
   };
 
   const confirmCancelOrder = async () => {
@@ -280,6 +307,26 @@ export function OrdersPanel({
                     <StatusPill value={order.status} />
                     {order.paymentStatus ? (
                       <StatusPill value={order.paymentStatus} />
+                    ) : null}
+                    {detailsBasePath ? (
+                      <Link
+                        href={`${detailsBasePath}/${order._id}`}
+                        className="text-xs font-bold text-primary"
+                      >
+                        View details
+                      </Link>
+                    ) : null}
+                    {order.paymentStatus === "paid" ? (
+                      <button
+                        type="button"
+                        disabled={receiptBusyId === order._id}
+                        onClick={() => void downloadReceipt(order)}
+                        className="text-xs font-bold text-primary disabled:opacity-60"
+                      >
+                        {receiptBusyId === order._id
+                          ? "Preparing..."
+                          : "Download receipt"}
+                      </button>
                     ) : null}
                     {canCancel ? (
                       <button

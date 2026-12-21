@@ -369,6 +369,7 @@ function SellerDashboardContent() {
                   bare
                   readOnly
                   orders={sales.slice(0, 4)}
+                  detailsBasePath="/dashboard/seller/orders"
                   onRefreshOrders={refreshSales}
                 />
               </SectionCard>
@@ -496,6 +497,7 @@ function SellerDashboardContent() {
             allowCancel={false}
             allowPay={false}
             allowShip
+            detailsBasePath="/dashboard/seller/orders"
             onRefreshOrders={refreshSales}
           />
         ) : null}
@@ -507,6 +509,7 @@ function SellerDashboardContent() {
             reviews={reviews}
             allowReview
             allowDeliver
+            detailsBasePath="/dashboard/seller/orders"
             onRefreshOrders={refreshPurchases}
             onRefreshReviews={refreshReviews}
           />
@@ -530,6 +533,7 @@ function SellerDashboardContent() {
                 bare
                 readOnly
                 orders={paidSales}
+                detailsBasePath="/dashboard/seller/orders"
                 onRefreshOrders={refreshSales}
                 emptyText="No paid orders yet."
               />

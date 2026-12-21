@@ -69,6 +69,8 @@ bechedaw/
   - cancellation where allowed
 - Delivered orders can be reviewed once by the buyer (1–5 star rating + comment).
 - Reviews are publicly visible on listing pages (excluding removed reviews).
+- Order details pages (`/dashboard/user/orders/[id]`, plus seller/admin variants) show listing details, seller info, payment summary, delivery details, and the order timeline, with Mark as Delivered and Leave a Review actions where allowed.
+- Paid orders can download a generated PDF payment receipt from the order list or order details page.
 
 ### Dashboards
 - **User dashboard**: Overview (total orders, total spent, wishlist count, recent orders, recent reviews, monthly order trend, order status), My orders (pay, cancel, mark delivered, leave review), Wishlist, My reviews, Profile, Become a seller.
@@ -81,7 +83,7 @@ bechedaw/
 - **Users**: Profile management and wishlist endpoints.
 - **Categories**: Public list/detail plus admin create, update, delete with `image` and `description`.
 - **Listings**: Public browsing/filtering/sorting/pagination, seller CRUD, admin moderation; detail response enriches seller name, average rating, and review count.
-- **Orders**: Recipient details, order status transitions, ownership checks.
+- **Orders**: Recipient details, enriched order details (listing, seller, buyer, payment, review, status timeline), order status transitions, ownership checks, and PDF payment receipt download for paid orders.
 - **Payments**: Stripe Checkout and payment confirmation; payment attempts use a partial unique index on string `attemptId` values to avoid checkout transaction conflicts.
 - **Reviews**: Create for delivered orders (one per order), list own reviews, public listing reviews, admin moderation.
 - **Seller Applications**: Submission and admin approval/rejection with notes.

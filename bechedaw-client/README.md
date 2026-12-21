@@ -24,7 +24,8 @@ Next.js (App Router) frontend for the Bechedaw pre-owned community marketplace. 
 ### Checkout, orders & reviews
 - Checkout page with recipient full name, phone number, and delivery address, prefilled from profile data when available.
 - Stripe Checkout integration and payment return handling.
-- Orders panel with context-aware actions: pay, cancel, mark as shipped (seller), mark as delivered (buyer), and leave a review on delivered orders.
+- Orders panel with context-aware actions: view details, download payment receipt (paid orders), pay, cancel, mark as shipped (seller), mark as delivered (buyer), and leave a review on delivered orders.
+- Order details pages show listing details, seller info, amount, payment/order statuses, delivery details, order timeline, Mark as Delivered (after shipping), Leave a Review (once delivered), and Download receipt (for paid orders).
 - Public listing reviews and ratings displayed on listing detail pages.
 
 ### Dashboards

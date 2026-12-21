@@ -60,3 +60,47 @@ export async function apiJson<T = unknown>(
     };
   }
 }
+
+export type DownloadResult = {
+  ok: boolean;
+  error?: string;
+};
+
+export async function downloadOrderReceipt(
+  orderId: string,
+): Promise<DownloadResult> {
+  try {
+    const response = await apiRequest(
+      `/orders/${encodeURIComponent(orderId)}/receipt`,
+    );
+    if (!response.ok) {
+      const result = await response.json().catch(() => null);
+      return {
+        ok: false,
+        error:
+          result?.error?.message ||
+          "The receipt could not be downloaded. Please try again.",
+      };
+    }
+
+    const blob = await response.blob();
+    const disposition = response.headers.get("content-disposition") || "";
+    const match = disposition.match(/filename="?([^";]+)"?/i);
+    const filename =
+      match?.[1] || `bechedaw-receipt-${orderId.slice(-8)}.pdf`;
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return { ok: true };
+  } catch {
+    return {
+      ok: false,
+      error: "Could not reach the server. Please try again.",
+    };
+  }
+}

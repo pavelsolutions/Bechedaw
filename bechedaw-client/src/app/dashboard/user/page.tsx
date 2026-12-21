@@ -292,6 +292,7 @@ function UserDashboardContent() {
               title="Recent orders"
               orders={ordersList.slice(0, 4)}
               reviews={reviewsList}
+              detailsBasePath="/dashboard/user/orders"
               onRefreshOrders={refreshOrders}
               onRefreshReviews={refreshReviews}
             />
@@ -344,6 +345,7 @@ function UserDashboardContent() {
           reviews={reviewsList}
           allowReview
           allowDeliver
+          detailsBasePath="/dashboard/user/orders"
           onRefreshOrders={refreshOrders}
           onRefreshReviews={refreshReviews}
         />

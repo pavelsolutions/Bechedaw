@@ -43,6 +43,76 @@ export type Order = {
   createdAt?: string;
 };
 
+export type OrderStatusHistoryItem = {
+  status?: string;
+  changedAt?: string;
+  changedBy?: string;
+  changedByRole?: string;
+  changedByName?: string | null;
+  note?: string;
+};
+
+export type OrderPaymentAttempt = {
+  attemptId?: string;
+  transactionId?: string;
+  status?: string;
+  amount?: number;
+  currency?: string;
+  method?: string;
+  paidAt?: string | null;
+  createdAt?: string;
+};
+
+export type OrderDetail = Order & {
+  cancellationReason?: string;
+  statusHistory?: OrderStatusHistoryItem[];
+  listing?: {
+    _id?: string;
+    title?: string;
+    description?: string;
+    images?: string[];
+    price?: number;
+    condition?: string;
+    location?: string;
+    categoryId?: string;
+    categoryName?: string | null;
+    status?: string;
+  } | null;
+  seller?: {
+    _id?: string;
+    name?: string;
+    businessName?: string;
+    email?: string;
+  } | null;
+  buyer?: {
+    _id?: string;
+    name?: string;
+    email?: string;
+  } | null;
+  payment?: {
+    _id?: string;
+    orderId?: string;
+    status?: string;
+    amount?: number;
+    currency?: string;
+    paidAt?: string | null;
+    transactionId?: string | null;
+    method?: string | null;
+    attempts?: OrderPaymentAttempt[];
+    createdAt?: string;
+    updatedAt?: string;
+  } | null;
+  review?: {
+    _id?: string;
+    rating?: number;
+    comment?: string;
+    createdAt?: string;
+    isRemoved?: boolean;
+  } | null;
+  receiptAvailable?: boolean;
+  receiptNumber?: string;
+};
+
 export type Review = {
   _id?: string;
   orderId?: string;
