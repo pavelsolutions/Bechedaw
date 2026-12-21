@@ -39,5 +39,3 @@ orderRouter.patch(
   validate(orderStatusSchema),
   asyncHandler(updateOrderStatus),
 );
-
-// Order Api Accessed
